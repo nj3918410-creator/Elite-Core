@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotmail Code Extractor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0078d4;
+            --primary-dark: #005a9e;
+            --accent: #ff6b35;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg-dark: #0d1117;
+            --bg-light: #f6f8fa;
+            --text-dark: #24292e;
+            --text-light: #57606a;
+            --border: #d0d7de;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1084d7 100%);
+            padding: 24px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .body {
+            padding: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            transition: all 0.3s ease;
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            grid-column: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 212, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            grid-column: 2;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-full {
+            width: 100%;
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff5722 100%);
+            color: white;
+        }
+
+        .btn-full:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .result-box {
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            min-height: 80px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-left: 4px solid var(--primary);
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-dark);
+            word-break: break-all;
+            transition: all 0.3s ease;
+        }
+
+        .result-box.success {
+            border-left-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .result-box.error {
+            border-left-color: var(--error);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .status.ready {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status.processing {
+            background: rgba(0, 120, 212, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .dot {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: currentColor;
+            margin: 0 2px;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes pulse {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 120, 212, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .info-box h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .code-snippet {
+            background: var(--bg-dark);
+            color: #85e89d;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'Monaco', monospace;
+            margin-top: 8px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        .overlay-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff5722 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copy-feedback {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.3s ease-out, slideOut 0.3s ease-out 2.7s forwards;
+            z-index: 9999;
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .body {
+                padding: 20px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-primary, .btn-secondary {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="icon">🔐</div>
+                <h1>Hotmail Code Extractor</h1>
+                <p>Extract verification codes from Hotmail data</p>
+            </div>
+        </div>
+
+        <div class="body">
+            <div id="status" class="status ready">
+                <span>✓</span>
+                <span>Ready to extract</span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    placeholder="user@hotmail.com" 
+                    value="user@hotmail.com"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="data">Paste Hotmail Data</label>
+                <textarea 
+                    id="data" 
+                    placeholder="Paste extracted data here (email|pass|token|id format)"
+                ></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="extractCode()">Extract Code</button>
+                <button class="btn-secondary" onclick="clearData()">Clear</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-full" onclick="generateFakeCode()">Generate Test Code</button>
+            </div>
+
+            <div class="form-group">
+                <label>Verification Code</label>
+                <div class="result-box" id="result">
+                    <span style="color: var(--text-light); font-style: italic;">Extracted code will appear here</span>
+                </div>
+            </div>
+
+            <button 
+                class="btn-full" 
+                onclick="copyCode()" 
+                style="background: linear-gradient(135deg, var(--success) 0%, #059669 100%);"
+            >
+                📋 Copy Code
+            </button>
+
+            <div class="info-box">
+                <h3>💡 How to use:</h3>
+                <p>
+                    1. Paste your Hotmail data in the textarea<br>
+                    2. Click "Extract Code" to parse the data<br>
+                    3. Verification code will be extracted automatically<br>
+                    4. Click "Copy Code" to copy to clipboard
+                </p>
+                <div class="overlay-badge">✨ Works as Overlay</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCode = '';
+
+        function updateStatus(message, type = 'ready') {
+            const status = document.getElementById('status');
+            const statusMap = {
+                'ready': '✓ Ready',
+                'processing': '<span class="spinner"></span> Processing',
+                'success': '✓ Success',
+                'error': '✗ Error'
+            };
+            
+            status.className = `status ${type}`;
+            status.innerHTML = `<span>${statusMap[type]}</span><span>${message}</span>`;
+        }
+
+        function extractCode() {
+            const dataInput = document.getElementById('data').value.trim();
+            const result = document.getElementById('result');
+            
+            if (!dataInput) {
+                updateStatus('Please paste data first', 'error');
+                result.className = 'result-box error';
+                result.textContent = '❌ No data provided. Please paste your Hotmail data.';
+                return;
+            }
+
+            updateStatus('Extracting code...', 'processing');
+
+            // Simulate processing
+            setTimeout(() => {
+                try {
+                    let extracted = '';
+
+                    // Pattern 1: code=XXXXXX, code: XXXXXX (4-8 digits)
+                    let match = dataInput.match(/code[=:\s]+(\d{4,8})/gi);
+                    if (match) {
+                        extracted = match[0].replace(/\D/g, '');
+                    }
+
+                    // Pattern 2: verification=XXXXXX (4-8 digits)
+                    if (!extracted) {
+                        match = dataInput.match(/verification[=:\s]+(\d{4,8})/gi);
+                        if (match) {
+                            extracted = match[0].replace(/\D/g, '');
+                        }
+                    }
+
+                    // Pattern 3: otp, token, pin (4-8 digits)
+                    if (!extracted) {
+                        match = dataInput.match(/(otp|token|pin|passwd|pass)[=:\s]+(\d{4,8})/gi);
+                        if (match) {
+                            extracted = match[0].replace(/[^\d]/g, '');
+                        }
+                    }
+
+                    // Pattern 4: Standalone 5-8 digit code with word boundaries
+                    if (!extracted) {
+                        match = dataInput.match(/\b(\d{5,8})\b/);
+                        if (match) {
+                            extracted = match[1];
+                        }
+                    }
+
+                    // Pattern 5: Pipe/comma separated (email|pass|token|code|id)
+                    if (!extracted) {
+                        const tokens = dataInput.split(/[\s|,;:\n]+/);
+                        for (const token of tokens) {
+                            if (/^\d{4,8}$/.test(token)) {
+                                extracted = token;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Pattern 6: Last resort - any 4+ consecutive digits
+                    if (!extracted) {
+                        match = dataInput.match(/\d{4,8}/);
+                        if (match) {
+                            extracted = match[0];
+                        }
+                    }
+
+                    if (extracted && extracted.length >= 4) {
+                        currentCode = extracted;
+                        result.className = 'result-box success';
+                        result.innerHTML = `<strong>✓ Extracted Code:</strong><br><br><strong style="font-size: 24px; letter-spacing: 4px;">${currentCode}</strong>`;
+                        updateStatus('Code extracted successfully', 'success');
+                    } else {
+                        throw new Error('No valid code pattern found (need 4-8 digits)');
+                    }
+                } catch (error) {
+                    result.className = 'result-box error';
+                    result.textContent = `❌ Error: ${error.message}\n\nSupported formats:\n• 5-8 digit codes\n• code=123456\n• verification=12345\n• otp: 1234\n• pipe-separated: email|pass|token|12345|id`;
+                    updateStatus('Extraction failed', 'error');
+                }
+            }, 800);
+        }
+
+        function generateFakeCode() {
+            const code = String(Math.floor(Math.random() * 999999)).padStart(6, '0');
+            currentCode = code;
+            
+            const result = document.getElementById('result');
+            result.className = 'result-box success';
+            result.innerHTML = `<strong>✓ Generated Test Code:</strong><br><br><strong style="font-size: 24px; letter-spacing: 4px;">${code}</strong>`;
+            
+            updateStatus('Test code generated', 'success');
+        }
+
+        function copyCode() {
+            if (!currentCode) {
+                updateStatus('No code to copy', 'error');
+                return;
+            }
+
+            navigator.clipboard.writeText(currentCode).then(() => {
+                const feedback = document.createElement('div');
+                feedback.className = 'copy-feedback';
+                feedback.textContent = '✓ Code copied to clipboard!';
+                document.body.appendChild(feedback);
+
+                setTimeout(() => feedback.remove(), 3000);
+                updateStatus('Code copied to clipboard', 'success');
+            }).catch(() => {
+                alert('Failed to copy. Code: ' + currentCode);
+            });
+        }
+
+        function clearData() {
+            document.getElementById('data').value = '';
+            document.getElementById('result').className = 'result-box';
+            document.getElementById('result').textContent = 'Extracted code will appear here';
+            currentCode = '';
+            updateStatus('Ready to extract', 'ready');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+Enter to extract
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                extractCode();
+            }
+            // Ctrl+C to copy current code
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+                copyCode();
+            }
+        });
+
+        // Auto-paste support
+        document.getElementById('data').addEventListener('paste', (e) => {
+            setTimeout(() => {
+                const text = document.getElementById('data').value;
+                if (text.length > 20) {
+                    updateStatus('Data pasted, ready to extract', 'ready');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
